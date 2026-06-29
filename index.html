@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>KCD2 Item Codes</title>
+<style>
+:root{
+  --bg:#14130e;--surface:#1e1c16;--surface2:#26241c;--border:#39362f;--border-strong:#54503f;
+  --text:#efebe1;--text2:#b8b3a6;--muted:#8a8475;--accent:#d8a657;--accent2:#caa15a;
+  --okbg:#1f3326;--oktx:#9fe1cb;--warnbg:#3a2f16;--warntx:#fac775;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--text2);font-size:14px;margin:0 0 16px;max-width:680px}
+a{color:var(--accent)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details ol{margin:10px 0 0;padding-left:20px}details li{margin-bottom:5px;color:var(--text2);font-size:14px}
+details li b{color:var(--text)}
+kbd{background:var(--surface2);border:1px solid var(--border-strong);border-radius:4px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:12px;color:var(--text)}
+code{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:12.5px;color:var(--accent)}
+.warn{font-size:13px;color:var(--warntx);background:var(--warnbg);border:1px solid #5a4a1f;border-radius:8px;padding:9px 12px;margin-top:10px}
+.quick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.quick label{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px}
+input[type=number]{height:34px;width:84px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:14px}
+.btn{border:1px solid var(--border-strong);background:var(--surface2);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px;color:var(--text)}
+.btn:hover{background:var(--surface2);border-color:var(--accent)}.btn:active{transform:scale(.97)}
+.btn.primary{border-color:var(--accent);color:var(--accent)}
+.nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--border);margin-bottom:8px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12.5px;color:var(--text2);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 11px;text-decoration:none;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.filter{margin-left:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:20px;padding:0 12px;background:var(--surface2)}
+.filter input{border:none;background:transparent;height:32px;color:var(--text);font-size:13.5px;outline:none;width:150px}
+section{padding-top:14px}
+.sec-h{font-size:18px;font-weight:600;color:var(--accent);margin:14px 0 12px;scroll-margin-top:64px;display:flex;align-items:baseline;gap:10px}
+.sec-h .count{font-size:12px;color:var(--muted);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;transition:border-color .12s}
+.card:hover{border-color:var(--accent2)}
+.cardname{font-size:15px;font-weight:600;line-height:1.3}
+.carddesc{font-size:13px;color:var(--text2);flex:1}
+.cardfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.stat{font-size:11px;color:var(--accent);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.copy{border:1px solid var(--border-strong);background:transparent;color:var(--text);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px}
+.copy:hover{background:var(--surface2);border-color:var(--accent)}.copy:active{transform:scale(.96)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--okbg);color:var(--oktx);padding:10px 16px;border-radius:8px;font-family:ui-monospace,monospace;font-size:13px;display:none;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+.empty{color:var(--muted);font-size:14px;padding:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kingdom Come: Deliverance II — item codes</h1>
+  <p class="sub">Scroll and browse. Click <b>Copy</b> on anything that catches your eye, then paste it into the game's console. Set a Quantity first if you want more than one.</p>
+
+  <details>
+    <summary>How to use these (first time setup)</summary>
+    <ol>
+      <li>In Steam, right-click <b>Kingdom Come: Deliverance II</b> &rarr; <b>Properties</b> &rarr; <b>General</b>, and put <code>-devmode</code> in the <b>Launch Options</b> box.</li>
+      <li>Start the game, load a save, and press <kbd>~</kbd> (top-left, under <kbd>Esc</kbd>) to open the console.</li>
+      <li>Paste a copied code with <kbd>Ctrl</kbd>+<kbd>V</kbd> and press <kbd>Enter</kbd>.</li>
+      <li>IDs are case-sensitive — always copy, don't retype. Bows, crossbows and hand cannons need matching ammo (see the Ammunition section).</li>
+    </ol>
+    <div class="warn">The console can disable achievements for that session. The Kuttenberg armour and the blacksmithing sketches are <b>Legacy of the Forge</b> DLC content and need that DLC installed.</div>
+  </details>
+
+  <div class="quick">
+    <label>Groschen <input type="number" id="money-amt" value="1000" min="1" step="100"/></label>
+    <button class="btn primary" id="btn-money">Copy add-money</button>
+    <button class="btn" id="btn-god">Copy god mode</button>
+    <label style="margin-left:auto">Quantity <input type="number" id="qty" value="1" min="1" step="1"/></label>
+  </div>
+
+  <div class="nav">
+    <div class="chips" id="chips">
+      <div class="filter"><span aria-hidden="true" style="color:var(--muted)">&#9906;</span><input id="filter" type="text" placeholder="optional filter…" aria-label="Filter items"/></div>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const GOD="4add60ab-9015-4e56-9f7a-cb19345d6d49";
+const G={
+  essentials:"Essentials",repair:"Repair & upkeep",potions:"Potions",
+  set1:"Armour — Milanese plate",set2:"Armour — Kuttenberg plate (DLC)",set3:"Armour — Saxon brigandine",
+  longsword:"Longswords",sword:"Swords (one-handed)",sabre:"Sabres",huntingsword:"Hunting swords",
+  axe:"Axes",mace:"Maces & warhammers",polearm:"Polearms",dagger:"Daggers",
+  bow:"Bows",crossbow:"Crossbows",handcannon:"Hand cannons",ammo:"Ammunition",
+  sketches:"Blacksmithing sketches",horse:"Horse",dice:"Dice & gambling"
+};
+const ITEMS=[
+["Lockpick","essentials","8d76f58e-a521-4205-a7e8-9ac077eee5f0","Opens locks; they snap, so carry spares."],
+["Saviour schnapps","essentials","928463d9-e21a-4f7c-b5d3-8378ed375cd1","Save your game anywhere."],
+["Saviour schnapps (best)","essentials","b7e25984-1dce-4129-b857-dd61821503c1","Stronger save potion, milder hangover."],
+["Torch","essentials","4cea28a0-0814-405a-bf24-4fd711f7eb63","Light up dark interiors and caves."],
+["Charcoal","essentials","f879ac63-2ce2-4114-83a2-89643c1ed102","Fuel for alchemy and crafting."],
+["Whetstone","repair","43fd458b-8e49-4ad1-8e9a-1d7e44f2ab41","Sharpen and repair your weapons."],
+["Armourer's kit","repair","167eb312-0e9d-4c2f-8ce3-56c32f5a84cb","Repair metal armour in the field."],
+["Tailor's kit","repair","9f7a0c0a-6458-4622-9cc5-2f4dd4898b50","Repair clothing and padding."],
+["Marigold decoction","potions","761f9e84-e07b-4b4b-9425-7681898abccd","Restores health."],
+["Strong Embrocation","potions","0e6f3e1b-961a-447e-ba58-17901f70896f","Boosts stamina regeneration."],
+["Henry's Nighthawk","potions","0422b7ef-1554-4c9b-b7a0-037be091094f","See clearly in the dark."],
+["Henry's Quickfinger","potions","a881243c-ea11-4d4b-a7e4-0b2105c79e28","Improves pickpocketing and stealth."],
+["Strong Bane","potions","272357ec-8722-4b1d-9ee7-03f29ab465ef","Deadly poison for blades or food."],
+["Strong Dollmaker","potions","633bcf78-58fa-4cb0-a229-876c61d61389","Paralysis poison."],
+["Milanese cuirass","set1","1b214a97-8aa8-4892-bcd0-461b12b34258","Chest",310],
+["Noble bascinet","set1","a8347822-8eb2-498b-9f5e-d97958505e67","Helmet",310],
+["Plate arms (Nuremberg)","set1","410ee66c-ee38-4d67-9a93-ac1ec288f89c","Arms",310],
+["Nuremberg gauntlets","set1","09ae6cbc-77d1-4686-801e-871b49440d7d","Hands",310],
+["Noble plate legs","set1","a8cb0916-6466-4728-b551-6f645d40a76d","Legs",310],
+["Mail coif with coat of arms","set1","f55191d9-81e9-4d8c-b456-b12a24d198e3","Coif",191],
+["Kuttenberg ornated cuirass","set2","1ef39a62-e2bb-4ad8-a5cf-b48ec66be6f6","Chest · DLC",298],
+["Kuttenberg bascinet","set2","f2d0ee5e-e6e4-4766-b23b-aed77312a60b","Helmet · DLC",309],
+["Kuttenberg plate sleeves","set2","dae27df7-d30b-4c93-bd22-5a0d95478c50","Arms · DLC",286],
+["Kuttenberg plate legs","set2","5aed4653-fa7f-4516-86bb-8de4be98e191","Legs · DLC",310],
+["Nuremberg gauntlets","set2","09ae6cbc-77d1-4686-801e-871b49440d7d","Hands",310],
+["Mail coif with coat of arms","set2","f55191d9-81e9-4d8c-b456-b12a24d198e3","Coif",191],
+["Saxon brigandine","set3","8d414fa3-e215-48a0-919b-a8a80605e29e","Chest · low visibility",287],
+["Noble laminar arms","set3","d15fa5f0-f7c5-4dba-ba89-ccae0093a1b2","Arms",301],
+["Laminar knight legs","set3","b405d47f-2728-4e0c-8b6f-82ffcd4c0280","Legs",301],
+["Noble bascinet","set3","a8347822-8eb2-498b-9f5e-d97958505e67","Helmet",310],
+["Nuremberg gauntlets","set3","09ae6cbc-77d1-4686-801e-871b49440d7d","Hands",310],
+["Mail coif with coat of arms","set3","f55191d9-81e9-4d8c-b456-b12a24d198e3","Coif",191],
+["Reforged Radzig Kobyla's sword","longsword","25366cab-ddf2-4657-94a5-0fcf06a8dabb","Top-tier blade",161],
+["Reforged Henry's sword","longsword","62096670-22ca-473c-adc3-bc63a9369550","",161],
+["Master Menhart's longsword","longsword","204c1852-dd30-42ae-9317-bc3123a3e301","",157],
+["Sword of knight Valentin","sword","366c6d07-8d42-460e-a66b-d6167f08e531","",142],
+["Petr of Suchotlesky's sword","sword","9db7dcf1-53c0-45aa-8a63-c4a658a1dd46","",142],
+["St. George's sword","sword","1de68c81-3450-43ea-a36a-b183f9573035","",136],
+["Owl's Talon sabre","sabre","91a4c8cc-3a06-42ce-892f-da982e7da760","",151],
+["Noble sabre","sabre","fd3682f9-621d-4d50-ae9d-1c0081f140ab","",137],
+["Kilij Lion roar","sabre","3e4fd2d2-2f28-486b-a686-a71fb5cd42f2","",137],
+["Emmeram's hunting sword","huntingsword","11490ea5-ef27-4f8f-a4c9-2b94baf753de","",132],
+["Noble's hunting sword","huntingsword","40b0ff59-7db2-4c16-bf66-253853a34344","",124],
+["Mussle hunting sword","huntingsword","d4b8b102-cc1c-41a9-a1ab-e9d49ecf362b","",115],
+["Riding axe","axe","0f0164d5-3746-4d07-a1ed-0f138225a6d9","",161],
+["Knight's axe","axe","214ffcdd-a7a7-4b7a-b484-f60c8d00b39b","",161],
+["Executioner's axe","axe","50a9ac1e-dbb5-480b-8b5e-2ba3a1ff8d82","",143],
+["Lavish warhammer","mace","8cfad378-f16e-418f-b8a7-2a23ae724932","",144],
+["Ornated mace","mace","65a211bd-2c7e-40a8-984f-66c8730444e4","",138],
+["Raven's beak warhammer","mace","d5ccfb38-b110-4bc6-8af9-1dde41fabe12","",134],
+["Poleaxe","polearm","51bb7893-2054-40d3-a355-d278f416c482","Highest melee damage",166],
+["Morgenstern","polearm","7cac0c1a-ad34-4fd7-a1e6-4d45edcf307f","",149],
+["Guisarme","polearm","0f41ad99-3307-47c8-a110-a7d9b4af75e8","",149],
+["Brunzvik's knight's dagger","dagger","36099b07-dae2-4b7b-bcb2-5b580e872ec3","Stealth-kill blade"],
+["Rondel dagger","dagger","2ab2abbc-1620-4ee0-924f-cbe1c90adcc4","Armour-piercing"],
+["Denes' dagger","dagger","09b9021d-fdb4-4aee-8d53-78bdeb073c1d",""],
+["Ash longbow","bow","77262956-daee-4a0e-9035-517569f18ef4","Strongest bow",230],
+["Elm longbow","bow","b4a0b9c9-bf92-4cce-ad43-f20f57c892b9","",215],
+["Hans Capon's hunting bow","bow","71eb8e1d-86a9-47a4-8d75-9f4a2d76e813","",205],
+["Reinforced heavy crossbow","crossbow","f0fb0494-6ebd-4c6a-bb9e-ef396db3c5d4","Strongest crossbow",550],
+["Heavy crossbow","crossbow","588c12c6-f0fb-4b3e-847d-ce1df2739e73","",480],
+["Decorated field crossbow","crossbow","56287624-0cbb-48ff-bf0a-d61144f1a3a8","",380],
+["Handgonne","handcannon","4ed3c017-59d9-46d2-9c8c-0754365324ef","Highest raw damage",655],
+["Fine hand cannon","handcannon","842c178a-54b8-4c2b-8255-77d430165320","",640],
+["Master's pistole","handcannon","2694bfef-be40-4fb2-901b-e010eaede3ec","",635],
+["Better hunting arrow","ammo","802507e9-d620-47b5-ae66-08fcc314e26a","Arrows for bows — grab a stack."],
+["Marksman's bolt","ammo","1ed55cb8-80bd-4190-981b-146dc916d434","Bolts for crossbows."],
+["Enhanced piercing bolt","ammo","c82f1a8d-3617-42b7-98a9-36e96ff71294","Armour-piercing bolts."],
+["Lead ball","ammo","f10ded12-a41c-40bf-a8ae-883d4e845059","Shot for hand cannons."],
+["Gunpowder pouch","ammo","a85dca06-2041-4258-b687-936a088838db","Powder for hand cannons."],
+["Sketch of Common sword","sketches","cb206043-63a6-4418-9454-aab4bef9aa19","One-handed sword"],
+["Sketch - Broad sword","sketches","2391e383-2138-42ec-a458-a11410878ad8","One-handed sword"],
+["Sketch - Knight's sword","sketches","dda4c09e-c94f-402a-a660-e87b07f83b6b","One-handed sword"],
+["Sketch - Noble's sword","sketches","75356aa3-08ea-430a-8989-f8a2bb31746f","One-handed sword"],
+["Sketch - St. George's sword","sketches","fa089f8f-7576-4043-91e6-6a4883f43915","One-handed sword"],
+["Sketch of Basilard","sketches","78a2ec95-1821-429d-9228-8550784545d6","Short blade"],
+["Sketch of Homemade hunting sword","sketches","ae0a6322-078b-46bf-b699-0ed4f3403094","Hunting sword"],
+["Sketch - Hunting sword","sketches","7bb1fdb5-a8f0-44a8-a4da-db674cbc66ed","Hunting sword"],
+["Sketch - Noble's hunting sword","sketches","3ea25acd-bcaf-4074-9472-1142976c9970","Hunting sword"],
+["Sketch of Mussle hunting sword","sketches","a931e179-4291-42b7-acb2-9d3bc0914f56","Hunting sword"],
+["Sketch - Falchion","sketches","15a4fe3a-fdbc-458b-b145-fb027e2656bc","Hunting sword"],
+["Sketch - Cuman shashka","sketches","df4ad865-dfad-4217-9e97-b77a8eb32197","Hunting sword"],
+["Sketch of Common longsword","sketches","6eeda739-9694-4183-a6b1-154d0e828b98","Longsword"],
+["Sketch of Old longsword","sketches","ceac4830-e786-4a03-bdd5-d68e83d19867","Longsword"],
+["Sketch of Broad longsword","sketches","da5e25c5-1f58-47e4-9426-d4f6668fbbde","Longsword"],
+["Sketch of Duelling longsword","sketches","5580357c-15cc-4d93-b464-cd796ca2c97a","Longsword"],
+["Sketch - Battle longsword","sketches","5044ce04-d7da-40fb-8f88-d038cbecb900","Longsword"],
+["Sketch - Lingua belli longsword","sketches","3f587259-5eec-4092-a189-2b94030572f0","Longsword"],
+["Sketch of Common sabre","sketches","2b300a91-25bc-4bb0-95e9-7b4c1ac70ab3","Sabre"],
+["Sketch of Noble sabre","sketches","726f19bb-1e66-49c2-8a7a-1526c8e11f3c","Sabre"],
+["Sketch - Kilij Lion roar","sketches","c8162233-a50a-4ce3-a0d5-5941ade94763","Sabre"],
+["Sketch of Work axe","sketches","1e3c6cd2-623c-439a-a53f-f3d3f6cc29ac","Axe"],
+["Sketch of Cuman axe","sketches","b4568e30-c126-46cb-bbe6-5336b4a7ddca","Axe"],
+["Sketch of Bearded axe","sketches","922ed4f3-f1f1-4a1b-b5c3-127ea624fcfc","Axe"],
+["Sketch of Bearded axe (II)","sketches","e5833356-b1bf-44cb-90d0-7c4c82c4b7f2","Axe variant"],
+["Sketch of Horseman's pick","sketches","3cb71922-2eb2-42cd-8be0-c98831a36756","Axe"],
+["Sketch of Knight's axe","sketches","561852ff-75ff-4690-b820-69a83552ec8b","Axe"],
+["Sketch of Executioner's axe","sketches","ff2e6856-f5b7-45dd-9690-bb0fea117fa3","Axe"],
+["Sketch - Calvaria axe","sketches","dcaf8616-5605-4c32-9882-150d73e895e0","Axe"],
+["Sketch of Brunswick's poleaxe","sketches","d66614fb-e2bf-430e-b7c3-e445b7c94a2d","Polearm"],
+["Sketch - Farmer's horseshoes","sketches","2b8826d8-2676-41af-81c6-d21c7ccc4a8b","Horseshoe"],
+["Sketch - Knight's horseshoes","sketches","b3ade582-af56-4712-ba4c-26febff6a983","Horseshoe"],
+["Sketch - Nobleman's horseshoes","sketches","75dddb4a-a5b6-4bca-898a-00768065b79a","Horseshoe"],
+["Sketch of Racing horseshoes","sketches","00ca0662-0569-4b69-8ff3-b9e396c49298","Horseshoe"],
+["Sketch - Lovarian horseshoe","sketches","c02d7faa-dc9c-4beb-bc15-451dec51968f","Horseshoe"],
+["Sketch for armourer I","sketches","62b0c4a6-8c91-4523-a039-98411845c759","DLC · Kuttenberg ornated cuirass"],
+["Sketch for armourer II","sketches","1f84d678-a147-4b1d-9750-c217fba59711","DLC · Kuttenberg layered cuirass"],
+["Sketch for armourer III","sketches","21db63aa-bf6a-424f-aa19-b8b00ddc8d35","DLC · Kuttenberg plate sleeves"],
+["Sketch for armourer IV","sketches","f54b604b-cdd6-45f5-a626-f2e2a71b941e","DLC · Kuttenberg plate legs"],
+["Sketch for armourer V","sketches","86b87a55-b599-4817-ba2f-fb67b83aa277","DLC · Kuttenberg bascinet"],
+["Sketch for caster I","sketches","cfc63de5-c213-4e1a-96d5-8b08daae5bec","DLC · caster weapon"],
+["Sketch for caster II","sketches","c31086bd-6253-42aa-868d-0781f499ef7d","DLC · Basilisk warhammer"],
+["Sketch for caster III","sketches","7d039854-e422-4e38-84bf-f3b28dec07ba","DLC · hook gun 'Push'em'"],
+["Hungarian war saddle","horse","0094cf41-f12f-498e-ac87-9c6206263c70","More stamina and capacity."],
+["King's die","dice","5a9e23d3-e8dc-4eb7-9805-3bd2fa6d8351","Weighted die for gambling."],
+["Mathematician's die","dice","11834cfd-bd67-41d8-8fe7-503f5076fa1d","Another favourable die."]
+];
+const STATKIND={set1:"def",set2:"def",set3:"def",longsword:"atk",sword:"atk",sabre:"atk",huntingsword:"atk",axe:"atk",mace:"atk",polearm:"atk",dagger:"atk",bow:"pow",crossbow:"pow",handcannon:"pow"};
+const listEl=document.getElementById("list"),chipsEl=document.getElementById("chips"),toastEl=document.getElementById("toast"),qtyEl=document.getElementById("qty"),filterEl=document.getElementById("filter");
+const cats=[...new Set(ITEMS.map(i=>i[1]))];
+let toastTimer;
+function toast(m){toastEl.textContent=m;toastEl.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.style.display="none",1900);}
+function copy(text,label){const done=()=>toast("Copied: "+label);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>fb(text,done));}else fb(text,done);}
+function fb(text,done){const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.left="-9999px";document.body.appendChild(t);t.focus();t.select();try{document.execCommand("copy");done();}catch(e){toast("Copy failed");}document.body.removeChild(t);}
+function qty(){let n=parseInt(qtyEl.value,10);if(isNaN(n)||n<1)n=1;return n;}
+function cmdFor(id){const n=qty();return n===1?("wh_cheat_addItem "+id):('#player.inventory:CreateItem("'+id+'", 1, '+n+')');}
+function statLabel(cat,v){if(v==null)return "";const k=STATKIND[cat];if(k==="def")return "defence "+v;if(k==="pow")return "power "+v;if(k==="atk")return "attack "+v;return "";}
+// build quick-jump chips, then the filter box
+chipsEl.innerHTML="";cats.forEach(c=>{const a=document.createElement("a");a.className="chip";a.href="#sec-"+c;a.textContent=G[c];chipsEl.appendChild(a);});
+const fwrap=document.createElement("div");fwrap.className="filter";fwrap.innerHTML='<span aria-hidden="true" style="color:var(--muted)">&#9906;</span>';const fin=document.createElement("input");fin.type="text";fin.placeholder="optional filter…";fin.setAttribute("aria-label","Filter items");fwrap.appendChild(fin);chipsEl.appendChild(fwrap);
+function render(){
+  const q=fin.value.trim().toLowerCase();
+  listEl.innerHTML="";
+  cats.forEach(cat=>{
+    const items=ITEMS.filter(it=>it[1]===cat && (!q || it[0].toLowerCase().includes(q)||(it[3]||"").toLowerCase().includes(q)));
+    if(items.length===0)return;
+    const sec=document.createElement("section");sec.id="sec-"+cat;
+    const h=document.createElement("h2");h.className="sec-h";h.innerHTML=G[cat]+' <span class="count">'+items.length+'</span>';
+    sec.appendChild(h);
+    const grid=document.createElement("div");grid.className="grid";
+    items.forEach(([name,c,id,note,stat])=>{
+      const card=document.createElement("div");card.className="card";
+      const nm=document.createElement("div");nm.className="cardname";nm.textContent=name;
+      const ds=document.createElement("div");ds.className="carddesc";ds.textContent=note||"";
+      const foot=document.createElement("div");foot.className="cardfoot";
+      const sl=statLabel(c,stat);
+      const left=document.createElement("span");if(sl){left.className="stat";left.textContent=sl;}foot.appendChild(left);
+      const b=document.createElement("button");b.className="copy";b.textContent="Copy";b.setAttribute("aria-label","Copy "+name);b.addEventListener("click",()=>copy(cmdFor(id),name));
+      foot.appendChild(b);
+      card.appendChild(nm);card.appendChild(ds);card.appendChild(foot);grid.appendChild(card);
+    });
+    sec.appendChild(grid);listEl.appendChild(sec);
+  });
+  if(!listEl.children.length){const e=document.createElement("div");e.className="empty";e.textContent="Nothing matches that filter.";listEl.appendChild(e);}
+}
+fin.addEventListener("input",render);
+document.getElementById("btn-money").addEventListener("click",()=>{let a=parseInt(document.getElementById("money-amt").value,10);if(isNaN(a)||a<1)a=1;copy("wh_cheat_money "+a,a+" Groschen");});
+document.getElementById("btn-god").addEventListener("click",()=>copy("#player.soul:AddBuff('"+GOD+"')","god mode"));
+render();
+</script>
+</body>
+</html>
