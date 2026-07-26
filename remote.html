@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>KCD2 Remote</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="theme-color" content="#14130e"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="KCD2 Remote"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#14130e;--bg2:#1a1812;--surface:#221f18;--surface2:#2c2920;--border:#403c32;
+  --text:#f2ebe0;--text2:#b9b1a0;--muted:#8a8374;--accent:#d8a657;--accent-dim:#a67c3d;
+  --okbg:#1f3326;--oktx:#9fe1cb;--pad:max(16px, env(safe-area-inset-left));
+  --pad-r:max(16px, env(safe-area-inset-right));
+  --pad-t:max(14px, env(safe-area-inset-top));
+  --pad-b:max(18px, env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Figtree",sans-serif;font-size:16px;line-height:1.4}
+body{
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(216,166,87,.18), transparent 55%),
+    radial-gradient(90% 50% at 100% 100%, rgba(90,70,40,.22), transparent 50%),
+    linear-gradient(180deg, #1a1812 0%, #14130e 40%, #10100c 100%);
+  background-attachment:fixed;
+}
+a{color:var(--accent);text-decoration:none}
+.app{max-width:480px;margin:0 auto;padding:var(--pad-t) var(--pad-r) calc(var(--pad-b) + 12px) var(--pad);
+  min-height:100dvh;display:flex;flex-direction:column;gap:14px}
+.brand{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  padding:8px 2px 2px;animation:rise .55s ease both;
+}
+.brand h1{
+  margin:0;font-family:"Cinzel",serif;font-weight:700;font-size:clamp(1.7rem,7vw,2.15rem);
+  letter-spacing:.04em;color:var(--accent);line-height:1.05;text-shadow:0 1px 0 rgba(0,0,0,.45);
+}
+.brand p{margin:6px 0 0;color:var(--text2);font-size:13.5px;max-width:16rem}
+.catalog{
+  font-size:13px;color:var(--text2);border:1px solid var(--border);border-radius:999px;
+  padding:8px 12px;background:rgba(34,31,24,.7);white-space:nowrap;
+}
+.catalog:active{transform:scale(.97)}
+.strip{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;animation:rise .55s .08s ease both;
+}
+.action{
+  appearance:none;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface2),var(--surface));
+  color:var(--text);border-radius:16px;min-height:56px;padding:10px 12px;cursor:pointer;
+  font:inherit;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.action:active{transform:scale(.97)}
+.action.accent{border-color:rgba(216,166,87,.55);color:var(--accent)}
+.action small{font-size:11px;font-weight:400;color:var(--muted)}
+.qty-row{
+  grid-column:1 / -1;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
+  background:rgba(34,31,24,.75);border:1px solid var(--border);border-radius:16px;padding:8px;
+}
+.qty-row label{font-size:12px;color:var(--muted);padding-left:6px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{
+  width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);font-size:22px;line-height:1;cursor:pointer;
+}
+.stepper button:active{transform:scale(.95);border-color:var(--accent)}
+.stepper input{
+  width:64px;height:44px;text-align:center;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font:inherit;font-weight:600;font-size:18px;
+}
+.money-wrap{display:flex;align-items:center;gap:6px}
+.money-wrap input{
+  width:84px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--bg);
+  color:var(--text);font:inherit;padding:0 8px;
+}
+.tip{
+  display:none;font-size:13px;color:var(--text2);background:rgba(58,47,22,.55);
+  border:1px solid #5a4a1f;border-radius:14px;padding:12px 14px;animation:rise .5s .12s ease both;
+}
+.tip.show{display:block}
+.tip strong{color:var(--accent);font-family:"Cinzel",serif;font-weight:600}
+.tip button{
+  margin-top:8px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;
+  padding:0;cursor:pointer;
+}
+.recents{animation:rise .55s .12s ease both}
+.recents h2,.section-label{
+  margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;
+}
+.recent-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.recent-row::-webkit-scrollbar{display:none}
+.recent-chip{
+  flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.recent-chip:active{transform:scale(.97);border-color:var(--accent)}
+.cats{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin:0 calc(-1 * var(--pad)) ;
+  padding-left:var(--pad);padding-right:var(--pad);-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  animation:rise .55s .16s ease both;position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg, rgba(20,19,14,.96), rgba(20,19,14,.88) 70%, transparent);
+  backdrop-filter:blur(8px);
+}
+.cats::-webkit-scrollbar{display:none}
+.cat{
+  flex:0 0 auto;border:1px solid var(--border);background:rgba(34,31,24,.9);color:var(--text2);
+  border-radius:999px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
+}
+.cat[aria-selected="true"]{background:rgba(216,166,87,.16);border-color:var(--accent);color:var(--accent)}
+.cat:active{transform:scale(.97)}
+.search{
+  display:flex;align-items:center;gap:8px;background:rgba(34,31,24,.85);border:1px solid var(--border);
+  border-radius:14px;padding:0 12px;animation:rise .55s .2s ease both;
+}
+.search input{
+  flex:1;border:0;background:transparent;height:46px;color:var(--text);font:inherit;outline:none;
+}
+.search span{color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px;flex:1;animation:rise .55s .24s ease both}
+.row{
+  display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+  background:rgba(34,31,24,.78);border:1px solid var(--border);border-radius:16px;padding:12px 12px 12px 14px;
+  transition:border-color .15s ease, transform .12s ease;
+}
+.row:active{transform:scale(.99);border-color:rgba(216,166,87,.45)}
+  .row .name{font-weight:600;font-size:15.5px}
+.row .meta{font-size:12.5px;color:var(--text2);margin-top:2px}
+.row .copy{
+  min-width:76px;min-height:48px;border-radius:14px;border:1px solid rgba(216,166,87,.55);
+  background:linear-gradient(180deg, rgba(216,166,87,.22), rgba(216,166,87,.08));
+  color:var(--accent);font:inherit;font-weight:600;cursor:pointer;
+}
+.row .copy:active{transform:scale(.96)}
+.empty{color:var(--muted);text-align:center;padding:28px 8px}
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:var(--okbg);color:var(--oktx);padding:12px 16px;border-radius:12px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:20;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:min(92vw,360px);text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes rise{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media (min-width:720px){
+  .app{max-width:560px;padding-top:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="brand">
+    <div>
+      <h1>KCD2 Remote</h1>
+      <p>Tap Copy on your phone, paste into the PC console.</p>
+    </div>
+    <a class="catalog" href="index.html">Full catalog</a>
+  </header>
+
+  <div class="tip" id="install-tip">
+    <strong>Add to Home Screen</strong> — in Safari, tap Share, then “Add to Home Screen” for a full-screen remote.
+    <br/><button type="button" id="dismiss-tip">Got it</button>
+  </div>
+
+  <section class="strip" aria-label="Quick actions">
+    <button type="button" class="action accent" id="btn-money">
+      Add money
+      <span class="money-wrap"><small>Groschen</small> <input id="money-amt" type="number" value="1000" min="1" step="100" inputmode="numeric"/></span>
+    </button>
+    <button type="button" class="action" id="btn-god">
+      God mode
+      <small>Copy buff command</small>
+    </button>
+    <div class="qty-row">
+      <label for="qty">Quantity</label>
+      <div class="stepper">
+        <button type="button" id="qty-dec" aria-label="Decrease quantity">−</button>
+        <input id="qty" type="number" value="1" min="1" step="1" inputmode="numeric"/>
+        <button type="button" id="qty-inc" aria-label="Increase quantity">+</button>
+      </div>
+      <span></span>
+    </div>
+  </section>
+
+  <section class="recents" id="recents-wrap" hidden>
+    <h2>Recents</h2>
+    <div class="recent-row" id="recents"></div>
+  </section>
+
+  <nav class="cats" id="cats" aria-label="Categories"></nav>
+
+  <div class="search">
+    <span aria-hidden="true">⌕</span>
+    <input id="filter" type="search" placeholder="Filter this category…" enterkeyhint="search" autocomplete="off"/>
+  </div>
+
+  <section class="list" id="list" aria-live="polite"></section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+const qtyEl=document.getElementById("qty");
+const filterEl=document.getElementById("filter");
+const listEl=document.getElementById("list");
+const catsEl=document.getElementById("cats");
+const toastEl=document.getElementById("toast");
+const recentsWrap=document.getElementById("recents-wrap");
+const recentsEl=document.getElementById("recents");
+const tipEl=document.getElementById("install-tip");
+const cats=catsInOrder();
+let activeCat=cats[0]||"essentials";
+let toastTimer;
+const RECENTS_KEY="kcd2-remote-recents";
+const TIP_KEY="kcd2-remote-tip-dismissed";
+
+function haptic(){if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}}
+function toast(m){
+  toastEl.textContent=m;toastEl.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),1800);
+}
+function fb(text,done){
+  const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");
+  t.style.position="fixed";t.style.left="-9999px";document.body.appendChild(t);t.select();
+  try{document.execCommand("copy");done();}catch(e){toast("Copy failed");}
+  document.body.removeChild(t);
+}
+function remember(name,id){
+  let list=[];
+  try{list=JSON.parse(localStorage.getItem(RECENTS_KEY)||"[]");}catch(e){list=[];}
+  list=[{name,id},...list.filter(x=>x.id!==id)].slice(0,8);
+  try{localStorage.setItem(RECENTS_KEY,JSON.stringify(list));}catch(e){}
+  renderRecents();
+}
+function copy(text,label,meta){
+  const done=()=>{haptic();toast("Copied: "+label);if(meta)remember(meta.name,meta.id);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fb(text,done));
+  }else fb(text,done);
+}
+function copyItem(name,id){copy(cmdFor(id,qtyEl),name,{name,id});}
+
+function renderRecents(){
+  let list=[];
+  try{list=JSON.parse(localStorage.getItem(RECENTS_KEY)||"[]");}catch(e){list=[];}
+  if(!list.length){recentsWrap.hidden=true;return;}
+  recentsWrap.hidden=false;recentsEl.innerHTML="";
+  list.forEach(({name,id})=>{
+    const b=document.createElement("button");b.type="button";b.className="recent-chip";b.textContent=name;
+    b.addEventListener("click",()=>copyItem(name,id));recentsEl.appendChild(b);
+  });
+}
+
+function renderCats(){
+  catsEl.innerHTML="";
+  cats.forEach(cat=>{
+    const b=document.createElement("button");b.type="button";b.className="cat";
+    b.textContent=G[cat];b.setAttribute("aria-selected",cat===activeCat?"true":"false");
+    b.addEventListener("click",()=>{activeCat=cat;renderCats();renderList();});
+    catsEl.appendChild(b);
+  });
+}
+
+function renderList(){
+  const q=filterEl.value.trim().toLowerCase();
+  const items=ITEMS.filter(it=>it[1]===activeCat && (!q || it[0].toLowerCase().includes(q)||(it[3]||"").toLowerCase().includes(q)));
+  listEl.innerHTML="";
+  if(!items.length){listEl.innerHTML='<div class="empty">Nothing in this category.</div>';return;}
+  items.forEach(([name,c,id,note,stat])=>{
+    const row=document.createElement("article");row.className="row";
+    const left=document.createElement("div");
+    const nm=document.createElement("div");nm.className="name";nm.textContent=name;
+    const meta=document.createElement("div");meta.className="meta";
+    const sl=statLabel(c,stat);meta.textContent=[note||"",sl].filter(Boolean).join(" · ");
+    left.appendChild(nm);left.appendChild(meta);
+    const b=document.createElement("button");b.type="button";b.className="copy";b.textContent="Copy";
+    b.setAttribute("aria-label","Copy "+name);b.addEventListener("click",()=>copyItem(name,id));
+    row.appendChild(left);row.appendChild(b);listEl.appendChild(row);
+  });
+}
+
+function bumpQty(delta){
+  let n=parseInt(qtyEl.value,10);if(isNaN(n)||n<1)n=1;n=Math.max(1,n+delta);qtyEl.value=String(n);
+}
+
+document.getElementById("qty-dec").addEventListener("click",()=>bumpQty(-1));
+document.getElementById("qty-inc").addEventListener("click",()=>bumpQty(1));
+document.getElementById("btn-money").addEventListener("click",(e)=>{
+  if(e.target&&e.target.id==="money-amt")return;
+  let a=parseInt(document.getElementById("money-amt").value,10);if(isNaN(a)||a<1)a=1;
+  copy("wh_cheat_money "+a,a+" Groschen");
+});
+document.getElementById("btn-god").addEventListener("click",()=>copy("#player.soul:AddBuff('"+GOD+"')","god mode"));
+filterEl.addEventListener("input",renderList);
+document.getElementById("money-amt").addEventListener("click",(e)=>e.stopPropagation());
+
+if(!localStorage.getItem(TIP_KEY)){
+  const ua=navigator.userAgent||"";
+  const isIos=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(isIos&&!standalone)tipEl.classList.add("show");
+}
+document.getElementById("dismiss-tip").addEventListener("click",()=>{
+  tipEl.classList.remove("show");try{localStorage.setItem(TIP_KEY,"1");}catch(e){}
+});
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+renderCats();renderList();renderRecents();
+</script>
+</body>
+</html>
