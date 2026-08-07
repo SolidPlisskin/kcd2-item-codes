@@ -10,6 +10,9 @@ import {
   snellen,
 } from './optics.js';
 import { AcuityStaircase, ContrastStaircase } from './staircase.js';
+import { buildProfile } from './profile.js';
+import { shellScript } from './commands.js';
+import { MODEL, PROFILE_SCHEMA, SYSTEM_PROMPT, buildUserMessage } from './prompt.js';
 
 const stage = document.getElementById('stage');
 const hint = document.getElementById('hint');
@@ -25,6 +28,10 @@ const DEGREES = [0, 90, 180, 270];
 
 const state = {
   system: null,
+  /** True when running as the standalone file, with no server to do system work. */
+  portable: false,
+  /** Held in memory only, never persisted — see the key screen for why. */
+  apiKey: '',
   cardWidthPx: 320,
   pxPerMm: null,
   distanceCm: 60,
@@ -49,6 +56,8 @@ document.addEventListener('keydown', (event) => {
   if (!screen?.onKey) return;
   // Let the browser keep its own shortcuts (reload, devtools, zoom).
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  // While typing in a field, only Enter and Escape are ours.
+  if (event.target instanceof HTMLInputElement && !['Enter', 'Escape'].includes(event.key)) return;
   if (screen.onKey(event) !== false) event.preventDefault();
 });
 
@@ -80,7 +89,15 @@ const intro = {
           'Wear whatever you normally wear at this desk. Keep your usual screen brightness and stay at a steady distance once you set it.',
       }),
     );
-    if (state.system && !state.system.supported) {
+    if (state.portable) {
+      stage.append(
+        el('div', {
+          className: 'notice',
+          textContent:
+            'Standalone file — the test and the recommendations work anywhere, and you get the commands to apply them at the end. Applying them automatically needs the Node app on a Mac.',
+        }),
+      );
+    } else if (state.system && !state.system.supported) {
       stage.append(
         el('div', {
           className: 'notice',
@@ -384,35 +401,149 @@ const review = {
       );
     }
 
-    setHint('<kbd>Enter</kbd> to get a settings profile');
+    if (state.portable) {
+      setHint(
+        '<kbd>Enter</kbd> for a profile &nbsp;·&nbsp; <kbd>K</kbd> to use an Anthropic API key for a Claude-tuned one',
+      );
+    } else {
+      setHint('<kbd>Enter</kbd> to get a settings profile');
+    }
   },
   onKey(event) {
     if (event.key === 'Enter') show(fetchProfile);
+    else if (state.portable && event.key.toLowerCase() === 'k') show(apiKeyScreen);
+    else return false;
+  },
+};
+
+const apiKeyScreen = {
+  render() {
+    const input = el('input', {
+      type: 'password',
+      placeholder: 'sk-ant-...',
+      style: 'font: inherit; padding: 8px 10px; width: 380px; max-width: 80vw;',
+      value: state.apiKey,
+    });
+
+    stage.append(
+      el('h2', { textContent: 'Anthropic API key' }),
+      el('p', {
+        textContent:
+          'Optional. With a key this file calls the API directly from your browser and Claude tunes the profile. Without one it uses the built-in mapping, which is what the results screen already shows.',
+      }),
+      input,
+      el('div', {
+        className: 'notice',
+        textContent:
+          'The key is held in memory for this run only — never written to disk or localStorage, so closing the tab forgets it. That is deliberate: this file is meant to be copied between machines, and a key baked into it would travel with it.',
+      }),
+    );
+    input.focus();
+    this.input = input;
+    setHint('<kbd>Enter</kbd> to continue &nbsp;·&nbsp; <kbd>Esc</kbd> to skip');
+  },
+  onKey(event) {
+    if (event.key === 'Enter') {
+      state.apiKey = this.input.value.trim();
+      show(fetchProfile);
+    } else if (event.key === 'Escape') {
+      state.apiKey = '';
+      show(fetchProfile);
+    } else return false;
   },
 };
 
 const fetchProfile = {
   async render() {
+    const usingClaude = !state.portable || state.apiKey;
     stage.append(
       el('h2', { textContent: 'Working out your settings…' }),
-      el('p', { className: 'muted', textContent: 'Asking Claude to tune a profile to these results.' }),
+      el('p', {
+        className: 'muted',
+        textContent: usingClaude
+          ? 'Asking Claude to tune a profile to these results.'
+          : 'Building a profile from these results.',
+      }),
     );
     setHint('');
 
     try {
-      const response = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ results: state.results }),
-      });
-      if (!response.ok) throw new Error((await response.json()).error ?? response.statusText);
-      state.profile = await response.json();
+      state.profile = state.portable
+        ? await portableProfile()
+        : await serverProfile();
       show(profileScreen);
     } catch (error) {
       show(failure(`Could not build a profile: ${error.message}`));
     }
   },
 };
+
+async function serverProfile() {
+  const response = await fetch('/api/profile', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ results: state.results }),
+  });
+  if (!response.ok) throw new Error((await response.json()).error ?? response.statusText);
+  return response.json();
+}
+
+/**
+ * Standalone mode. With a key, call the API straight from the browser; without
+ * one, use the same local mapping the server falls back to. A failed API call
+ * degrades to local rather than dead-ending — the profile is the point, not the
+ * path that produced it.
+ */
+async function portableProfile() {
+  const baseline = buildProfile(state.results);
+  if (!state.apiKey) return baseline;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': state.apiKey,
+        'anthropic-version': '2023-06-01',
+        // Required for calls made directly from a browser rather than a server.
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 8000,
+        system: SYSTEM_PROMPT,
+        thinking: { type: 'adaptive' },
+        output_config: {
+          effort: 'medium',
+          format: { type: 'json_schema', schema: PROFILE_SCHEMA },
+        },
+        messages: [
+          {
+            role: 'user',
+            content: buildUserMessage({
+              results: state.results,
+              system: { displays: [], settings: {} },
+              baseline,
+            }),
+          },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw new Error(detail.error?.message ?? `HTTP ${response.status}`);
+    }
+
+    const message = await response.json();
+    if (message.stop_reason === 'refusal') throw new Error('the model declined the request');
+    const text = message.content.find((block) => block.type === 'text')?.text;
+    if (!text) throw new Error('no text block in the response');
+    return { ...JSON.parse(text), source: 'api' };
+  } catch (error) {
+    return { ...baseline, apiError: error.message };
+  }
+}
 
 const SOURCE_LABEL = {
   api: 'Recommended by Claude.',
@@ -457,8 +588,29 @@ const profileScreen = {
       );
     }
 
-    const canApply = state.system?.supported;
-    if (!canApply) {
+    if (state.profile.apiError) {
+      stage.append(
+        el('div', {
+          className: 'notice',
+          textContent: `The API call failed (${state.profile.apiError}), so these come from the built-in mapping instead.`,
+        }),
+      );
+    }
+
+    if (state.portable) {
+      stage.append(
+        el('div', {
+          className: 'notice',
+          textContent:
+            'This is the standalone file, so it cannot change settings itself — a browser has no access to the system. Next screen has the commands to paste.',
+        }),
+      );
+      setHint('<kbd>Enter</kbd> for the commands');
+      this.next = commandsScreen;
+      return;
+    }
+
+    if (!state.system?.supported) {
       stage.append(
         el('div', {
           className: 'notice',
@@ -466,7 +618,7 @@ const profileScreen = {
         }),
       );
       setHint(`${SOURCE_LABEL[source] ?? ''} <kbd>Enter</kbd> to finish`);
-      this.applyDisabled = true;
+      this.next = intro;
       return;
     }
 
@@ -488,8 +640,8 @@ const profileScreen = {
   },
 
   onKey(event) {
-    if (this.applyDisabled) {
-      if (event.key === 'Enter') show(intro);
+    if (this.next) {
+      if (event.key === 'Enter') show(this.next);
       return;
     }
     if (event.key === 'ArrowLeft') state.applyChoice = 'apply';
@@ -498,6 +650,43 @@ const profileScreen = {
       return state.applyChoice === 'apply' ? show(applying) : show(done({ report: null }));
     } else return false;
     this.paint();
+  },
+};
+
+const commandsScreen = {
+  render() {
+    const script = shellScript(state.profile.settings);
+    const pre = el('pre', {
+      textContent: script,
+      style:
+        'text-align:left; font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre-wrap; margin:0;',
+    });
+
+    stage.append(
+      el('h2', { textContent: 'Commands to apply these' }),
+      el('p', {
+        className: 'muted',
+        textContent: 'Paste into Terminal on the Mac you want to change. Read before running.',
+      }),
+      el('div', { className: 'scroll' }, [pre]),
+    );
+
+    this.script = script;
+    setHint(
+      '<kbd>C</kbd> to copy &nbsp;·&nbsp; <kbd>Enter</kbd> to start over &nbsp;·&nbsp; the Node app in this repo applies them for you, with a snapshot to revert',
+    );
+  },
+  async onKey(event) {
+    if (event.key.toLowerCase() === 'c') {
+      try {
+        await navigator.clipboard.writeText(this.script);
+        setHint('Copied. <kbd>Enter</kbd> to start over');
+      } catch {
+        // file:// and non-secure origins block the clipboard API.
+        setHint('Clipboard blocked here — select the text and copy manually');
+      }
+    } else if (event.key === 'Enter') show(intro);
+    else return false;
   },
 };
 
@@ -589,9 +778,23 @@ function humanise(key) {
 
 // ---------------------------------------------------------------- boot
 
-try {
-  state.system = await (await fetch('/api/system')).json();
-} catch {
-  state.system = { supported: false, platform: 'unknown', settings: {} };
+// No server means the standalone build: run the test, report, hand over the
+// commands. Opening the file directly is known up front from the protocol, so
+// don't fire a request that can only fail — it logs a CORS error that looks
+// like a fault when it is the expected path.
+const PORTABLE_PROTOCOLS = new Set(['file:', 'blob:', 'data:']);
+
+if (PORTABLE_PROTOCOLS.has(location.protocol)) {
+  state.portable = true;
+  state.system = { supported: false, platform: 'browser', settings: {} };
+} else {
+  try {
+    state.system = await (await fetch('/api/system')).json();
+  } catch {
+    // Served over http but with no API behind it — still portable.
+    state.portable = true;
+    state.system = { supported: false, platform: 'browser', settings: {} };
+  }
 }
+
 show(intro);

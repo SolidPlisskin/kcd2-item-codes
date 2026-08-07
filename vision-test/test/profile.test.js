@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildProfile, magnification, MACOS_DEFAULTS } from '../lib/profile.js';
+import { buildProfile, magnification, MACOS_DEFAULTS } from '../public/profile.js';
 
 const baseResults = {
   logMAR: 0.0,

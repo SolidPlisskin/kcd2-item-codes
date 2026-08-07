@@ -3,7 +3,7 @@
 // Used when Claude is unreachable, and as the baseline the model is handed so
 // it is adjusting a sane starting point rather than inventing numbers.
 
-import { logContrastSensitivity } from '../public/optics.js';
+import { logContrastSensitivity } from './optics.js';
 
 /** macOS stock values, for reference when a key has never been written. */
 export const MACOS_DEFAULTS = {

@@ -3,13 +3,34 @@
 An app you click through with arrow keys and Enter. It measures your eyesight, sends the
 results to Claude, and applies a macOS display profile tuned to them.
 
+## Two ways to run it
+
+**`dist/vision-test.html`** — one self-contained file, ~54 KB. Copy it anywhere, double-click,
+done. No install, no terminal, no network requests. Works on macOS, Windows, Linux, a
+phone, whatever has a browser. It runs the full test and gives you the settings, then
+hands you the commands to paste, since a browser can't change system settings itself.
+
+**The Node app** — same test, but it reads your current settings, asks Claude to tune the
+profile against them, applies everything for you, and can undo it.
+
 ```sh
 cd vision-test
 npm install
 npm start        # opens the test in your browser
 npm run revert   # undo the last applied profile
-npm test         # optics + staircase + profile tests
+npm run build    # regenerate dist/vision-test.html
+npm test         # optics + staircase + profile + command tests
 ```
+
+There is no `.exe`, deliberately: it would not run on macOS, and the settings half of
+this app is macOS-only, so a Windows binary would have nothing to write. The single HTML
+file is the portable build — strictly more portable than an executable.
+
+The standalone file uses the same source as the served app; `npm run build` inlines the
+modules rather than keeping a second copy that could drift. Paste an Anthropic API key on
+the results screen (press <kbd>K</kbd>) and it calls the API directly for a Claude-tuned
+profile; without one it uses the built-in mapping. The key is kept in memory for that run
+only — never written to disk, since the file is meant to be copied between machines.
 
 ## The test
 
