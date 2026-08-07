@@ -9,10 +9,11 @@ results to Claude, and applies a macOS display profile tuned to them.
 use it on:
 
 ```sh
-npm install && npm run build:app     # writes dist/Vision Test.app
+npm install && npm run build:app -- --desktop   # builds it and puts it on your Desktop
 ```
 
-Then double-click it, or drag it to /Applications. It applies settings like the Node app
+Drop `--desktop` to leave it in `dist/`. The bundle resolves its own location, so you can
+move it anywhere afterwards — Desktop, /Applications, wherever. It applies settings like the Node app
 does; closing the browser tab quits it.
 
 Build it locally rather than downloading it. A bundle that arrives over the internet

@@ -13,6 +13,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -95,9 +96,32 @@ await fs.writeFile(path.join(CONTENTS, 'PkgInfo'), 'APPL????');
 
 const size = await directorySize(APP);
 console.log(`Built ${path.relative(process.cwd(), APP)} (${(size / 1024 / 1024).toFixed(0)} MB)`);
-console.log('Double-click it. Closing the browser tab quits the app.');
-if (process.platform === 'darwin') {
-  console.log('Move it to /Applications if you want it alongside everything else.');
+
+if (process.argv.includes('--desktop')) {
+  await copyToDesktop();
+} else {
+  console.log('Double-click it. Closing the browser tab quits the app.');
+  if (process.platform === 'darwin') {
+    console.log('Pass --desktop to drop a copy on your Desktop, or move it to /Applications.');
+  }
+}
+
+async function copyToDesktop() {
+  const desktop = path.join(homedir(), 'Desktop');
+  try {
+    await fs.access(desktop);
+  } catch {
+    console.error(`No Desktop folder at ${desktop} — leaving the bundle in dist/.`);
+    return;
+  }
+
+  const target = path.join(desktop, 'Vision Test.app');
+  // Replace wholesale: copying over a stale bundle can leave orphaned files
+  // from a previous build mixed in with the new ones.
+  await fs.rm(target, { recursive: true, force: true });
+  await copyInto(APP, target);
+  console.log(`Copied to ${target}`);
+  console.log('Double-click it. Closing the browser tab quits the app.');
 }
 
 async function directorySize(dir) {
