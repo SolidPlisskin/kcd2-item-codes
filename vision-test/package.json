@@ -13,6 +13,7 @@
     "build": "node bin/build-portable.js",
     "build:app": "node bin/build-app.js",
     "revert": "node bin/revert.js",
+    "reset": "node bin/reset.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

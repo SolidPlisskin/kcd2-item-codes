@@ -130,3 +130,15 @@ produced the profile.
 
 If a result comes back genuinely poor, the answer is an optometrist, not a larger Dock.
 The app says so too.
+
+## Undoing changes
+
+`npm run revert` restores the snapshot taken before the last apply. That only exists if
+you used the Node app — pasting the generated shell commands writes no snapshot.
+
+`npm run reset` needs no snapshot. It restores macOS stock values by deleting the keys
+outright, so the system default applies again rather than a value guessed at here. Use it
+if things look wrong and you're not sure how they got that way.
+
+Neither touches VS Code font sizes — remove `editor.fontSize` and
+`terminal.integrated.fontSize` from `settings.json` by hand if you changed them.

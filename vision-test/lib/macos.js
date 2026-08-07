@@ -342,6 +342,75 @@ async function restartAffectedApps(changedKeys) {
   return restarted;
 }
 
+/** Keys that live in a `defaults` domain, paired with that domain. */
+const DEFAULTS_DOMAINS = {
+  dockTileSize: ['com.apple.dock', 'tilesize'],
+  dockLargeSize: ['com.apple.dock', 'largesize'],
+  dockMagnification: ['com.apple.dock', 'magnification'],
+  sidebarIconSize: ['NSGlobalDomain', 'NSTableViewDefaultSizeMode'],
+  safariDefaultZoom: ['com.apple.Safari', 'DefaultPageZoom'],
+  cursorSize: ['com.apple.universalaccess', 'mouseDriverCursorSize'],
+  increaseContrast: ['com.apple.universalaccess', 'increaseContrast'],
+  reduceTransparency: ['com.apple.universalaccess', 'reduceTransparency'],
+};
+
+/** Finder's nested plist entries, with the values macOS ships with. */
+const FINDER_STOCK = {
+  ':DesktopViewSettings:IconViewSettings:iconSize': 64,
+  ':DesktopViewSettings:IconViewSettings:textSize': 12,
+  ':StandardViewSettings:IconViewSettings:iconSize': 64,
+  ':StandardViewSettings:IconViewSettings:textSize': 12,
+};
+
+/**
+ * Put everything back to how macOS ships, without needing a snapshot.
+ *
+ * `defaults delete` is used rather than writing stock values back: removing the
+ * key entirely restores the real system default, including for anything whose
+ * default shifts between macOS versions. Deleting a key that was never set is
+ * an error, and an expected one — it means there was nothing to undo.
+ */
+export async function resetToStock() {
+  assertMac();
+  const report = {};
+
+  for (const [key, [domain, defaultsKey]] of Object.entries(DEFAULTS_DOMAINS)) {
+    const before = await readDefault(domain, defaultsKey);
+    if (!before.ok) {
+      report[key] = { status: 'unchanged', detail: 'was never set' };
+      continue;
+    }
+    const removed = await tryRun('defaults', ['delete', domain, defaultsKey]);
+    report[key] = removed.ok
+      ? { status: 'applied', from: before.value, detail: 'restored to system default' }
+      : { status: 'failed', detail: removed.error };
+  }
+
+  for (const [entry, stock] of Object.entries(FINDER_STOCK)) {
+    const key = entry.split(':').slice(1).join('.');
+    const before = num(await readPlist(entry));
+    if (before === stock) {
+      report[key] = { status: 'unchanged', value: stock };
+      continue;
+    }
+    const written = await writePlist(entry, stock);
+    if (!written.ok) {
+      report[key] = { status: 'failed', detail: written.error };
+      continue;
+    }
+    const after = num(await readPlist(entry));
+    report[key] =
+      after === stock
+        ? { status: 'applied', from: before, value: stock }
+        : { status: 'failed', detail: 'cfprefsd overwrote it; quit Finder and retry' };
+  }
+
+  const restarted = [];
+  if ((await tryRun('killall', ['Dock'])).ok) restarted.push('Dock');
+  if ((await tryRun('killall', ['Finder'])).ok) restarted.push('Finder');
+  return { report, restarted };
+}
+
 /**
  * Display scaling is deliberately not applied — it needs a Homebrew tool and
  * can black the screen out. This just builds the command to run by hand.
