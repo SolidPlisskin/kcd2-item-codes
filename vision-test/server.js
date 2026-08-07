@@ -70,7 +70,44 @@ async function serveStatic(req, res) {
   }
 }
 
+/**
+ * Launched from the .app bundle there is no terminal to Ctrl-C, so the page
+ * holds the process open: closing the tab stops the heartbeat and the app
+ * exits. Off by default so `npm start` keeps behaving like a normal server.
+ */
+const AUTOQUIT = process.env.VISION_TEST_AUTOQUIT === '1';
+const HEARTBEAT_TIMEOUT_MS = 20_000;
+const STARTUP_GRACE_MS = 45_000;
+let lastHeartbeat = null;
+
+function startAutoQuitWatchdog() {
+  const startedAt = Date.now();
+  const timer = setInterval(() => {
+    const waitingForFirstLoad = lastHeartbeat === null;
+    const reference = waitingForFirstLoad ? startedAt : lastHeartbeat;
+    const limit = waitingForFirstLoad ? STARTUP_GRACE_MS : HEARTBEAT_TIMEOUT_MS;
+
+    if (Date.now() - reference > limit) {
+      console.log(
+        waitingForFirstLoad
+          ? 'No browser connected — exiting.'
+          : 'Browser closed — exiting.',
+      );
+      clearInterval(timer);
+      server.close(() => process.exit(0));
+      // The browser may hold a keep-alive socket open past close().
+      setTimeout(() => process.exit(0), 1000).unref();
+    }
+  }, 2000);
+  timer.unref();
+}
+
 const ROUTES = {
+  'GET /api/ping': async () => {
+    lastHeartbeat = Date.now();
+    return { ok: true, autoquit: AUTOQUIT };
+  },
+
   'GET /api/system': async () => {
     if (!isMac) {
       return {
@@ -154,14 +191,35 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+/**
+ * Double-clicking a second copy, or leaving an unrelated service on the port,
+ * should not be a dead end — walk forward a few ports before giving up.
+ */
+const MAX_PORT_ATTEMPTS = 10;
+let attempt = 0;
+
+server.on('error', (error) => {
+  if (error.code !== 'EADDRINUSE') throw error;
+  attempt += 1;
+  if (attempt >= MAX_PORT_ATTEMPTS) {
+    console.error(`Ports ${PORT}-${PORT + attempt - 1} are all in use. Set PORT to choose another.`);
+    process.exit(1);
+  }
+  server.listen(PORT + attempt, '127.0.0.1');
+});
+
 // Loopback only. Nothing here should be reachable from the network.
 server.listen(PORT, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${PORT}`;
+  const url = `http://127.0.0.1:${server.address().port}`;
   console.log(`Vision test ready at ${url}`);
   if (!isMac) {
     console.log(`Platform is ${process.platform}: the test runs, but settings cannot be applied.`);
   }
   if (process.platform === 'darwin') {
     execFile('open', [url], () => {});
+  }
+  if (AUTOQUIT) {
+    console.log('Close the browser tab to quit.');
+    startAutoQuitWatchdog();
   }
 });

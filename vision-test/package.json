@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server.js",
     "build": "node bin/build-portable.js",
+    "build:app": "node bin/build-app.js",
     "revert": "node bin/revert.js",
     "test": "node --test test/*.test.js"
   },

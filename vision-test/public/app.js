@@ -797,4 +797,13 @@ if (PORTABLE_PROTOCOLS.has(location.protocol)) {
   }
 }
 
+// When launched from the .app bundle the server exits once this stops, so the
+// app quits with the tab instead of lingering with no window and no way to
+// close it. Harmless when running under `npm start`, which ignores the pings.
+if (!state.portable) {
+  const beat = () => fetch('/api/ping').catch(() => {});
+  beat();
+  setInterval(beat, 5000);
+}
+
 show(intro);

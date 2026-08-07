@@ -3,7 +3,29 @@
 An app you click through with arrow keys and Enter. It measures your eyesight, sends the
 results to Claude, and applies a macOS display profile tuned to them.
 
-## Two ways to run it
+## Three ways to run it
+
+**`Vision Test.app`** — a double-clickable macOS app. Build it once on the Mac you'll
+use it on:
+
+```sh
+npm install && npm run build:app     # writes dist/Vision Test.app
+```
+
+Then double-click it, or drag it to /Applications. It applies settings like the Node app
+does; closing the browser tab quits it.
+
+Build it locally rather than downloading it. A bundle that arrives over the internet
+carries `com.apple.quarantine` and Gatekeeper blocks it unless it's signed and notarised,
+which needs a paid Apple Developer account. One you built yourself has no quarantine
+attribute and simply opens.
+
+It bundles your `node` binary unmodified (~120 MB) rather than compiling a single-file
+executable. Node's SEA support injects a blob into the binary, which invalidates its code
+signature — and on Apple Silicon an unsigned binary won't execute at all until re-signed.
+Copying the signed binary avoids that problem entirely.
+
+## The other two
 
 **`dist/vision-test.html`** — one self-contained file, ~54 KB. Copy it anywhere, double-click,
 done. No install, no terminal, no network requests. Works on macOS, Windows, Linux, a
@@ -16,10 +38,11 @@ profile against them, applies everything for you, and can undo it.
 ```sh
 cd vision-test
 npm install
-npm start        # opens the test in your browser
-npm run revert   # undo the last applied profile
-npm run build    # regenerate dist/vision-test.html
-npm test         # optics + staircase + profile + command tests
+npm start         # opens the test in your browser
+npm run revert    # undo the last applied profile
+npm run build     # regenerate dist/vision-test.html
+npm run build:app # regenerate dist/Vision Test.app
+npm test          # optics + staircase + profile + command tests
 ```
 
 There is no `.exe`, deliberately: it would not run on macOS, and the settings half of
