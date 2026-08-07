@@ -1,0 +1,22 @@
+{
+  "name": "vision-test",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Arrow-key vision test that tunes macOS display settings to your eyesight",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "node bin/build-app.js --desktop",
+    "build": "node bin/build-portable.js",
+    "build:app": "node bin/build-app.js",
+    "revert": "node bin/revert.js",
+    "reset": "node bin/reset.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0"
+  }
+}
