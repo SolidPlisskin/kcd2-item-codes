@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "desktop": "node bin/build-app.js --desktop",
     "build": "node bin/build-portable.js",
     "build:app": "node bin/build-app.js",
     "revert": "node bin/revert.js",

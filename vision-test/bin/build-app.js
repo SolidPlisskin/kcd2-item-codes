@@ -120,8 +120,16 @@ async function copyToDesktop() {
   // from a previous build mixed in with the new ones.
   await fs.rm(target, { recursive: true, force: true });
   await copyInto(APP, target);
-  console.log(`Copied to ${target}`);
+
+  console.log(`\n  ->  ${target}\n`);
   console.log('Double-click it. Closing the browser tab quits the app.');
+
+  // Reveal it rather than leaving you to find it — a Desktop full of icons is
+  // exactly where a new one goes unnoticed.
+  if (process.platform === 'darwin') {
+    const { execFile } = await import('node:child_process');
+    execFile('open', ['-R', target], () => {});
+  }
 }
 
 async function directorySize(dir) {
